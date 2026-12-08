@@ -47,6 +47,74 @@
       overflow: hidden;
     }
 
+    /* --- 3D Auth Gate Styling (Mobile + Desktop Friendly) --- */
+    .gate-backdrop {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(232, 108, 31, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(89, 165, 184, 0.22), transparent 45%),
+        linear-gradient(135deg, #241238 0%, #361E50 55%, #4B2E6B 100%);
+    }
+
+    .perspective-stage {
+      perspective: 1100px;
+      -webkit-perspective: 1100px;
+    }
+
+    @keyframes ambientTilt {
+      0%, 100% { transform: rotateX(1.5deg) rotateY(-2deg) translateY(0px); }
+      50% { transform: rotateX(-1.5deg) rotateY(2deg) translateY(-4px); }
+    }
+
+    .card-3d-wrapper {
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+      animation: ambientTilt 6s ease-in-out infinite;
+    }
+
+    .card-3d-wrapper.is-interacting {
+      animation: none;
+    }
+
+    .card-3d-wrapper.is-unlocked {
+      animation: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateY(180deg) scale(1.03) !important;
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        0 25px 50px -12px rgba(10, 4, 20, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .card-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    .card-gloss {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        320px circle at var(--gx, 50%) var(--gy, 20%),
+        rgba(255, 255, 255, 0.18),
+        transparent 65%
+      );
+      z-index: 10;
+    }
+
+    .depth-pop {
+      transform: translateZ(18px);
+    }
+
     @keyframes gentleSlide {
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -56,46 +124,67 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- RIDDLE + NAME ENTRY GATE -->
-  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#361E50]/90 backdrop-blur-sm">
-    <form id="authForm" class="tnu-card w-full max-w-md overflow-hidden">
-      <div class="bg-[#4B2E6B] text-white px-6 py-5">
-        <div class="text-xs font-bold uppercase tracking-widest text-[#E86C1F] mb-1">Trevecca Nazarene University &bull; CS/IT</div>
-        <h1 class="font-serif-tnu text-2xl font-bold">Geo-Park Interactive Demo</h1>
+  <!-- 3D WELCOME + PASSCODE GATE -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 gate-backdrop">
+    <div class="perspective-stage w-full max-w-md">
+      <div id="authCard3d" class="card-3d-wrapper relative w-full">
+
+        <!-- FRONT FACE -->
+        <form id="authForm" class="card-face bg-white relative">
+          <div class="card-gloss"></div>
+
+          <div class="bg-[#4B2E6B] text-white px-6 py-5 relative">
+            <div class="depth-pop">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#E86C1F]">Trevecca Nazarene University</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-white/90">Live Demo</span>
+              </div>
+              <h1 class="font-serif-tnu text-2xl font-bold">Geo-Park Check-In</h1>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-4 bg-white">
+            <p class="text-sm text-[#5C6470] leading-relaxed">
+              Sign in with your name and demo passcode to launch the interactive Trevecca parking prototype.
+            </p>
+
+            <div>
+              <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Your Name</label>
+              <input id="nameInput" type="text" required maxlength="40" autocomplete="name" placeholder="e.g., Lakisha Simmons"
+                class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded-lg text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white transition-colors" />
+            </div>
+
+            <div>
+              <label for="passInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Passcode</label>
+              <input id="passInput" type="password" required autocomplete="off" placeholder="Enter demo passcode..."
+                class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded-lg text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white transition-colors" />
+            </div>
+
+            <p id="authError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              Incorrect passcode. Please check with the presenters and try again.
+            </p>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <a href="../index.html" class="text-xs font-semibold text-[#5C6470] hover:text-[#4B2E6B]">&larr; aromero.dev</a>
+              <button type="submit" class="px-5 py-2.5 bg-[#E86C1F] hover:bg-[#D15B12] text-white font-bold text-sm rounded-lg shadow-sm transition-colors cursor-pointer">
+                Enter Demo &rsaquo;
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- BACK FACE (Shown during 3D flip unlock) -->
+        <div class="card-face card-face-back bg-[#361E50] text-white flex flex-col items-center justify-center p-8 text-center">
+          <div class="w-14 h-14 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 flex items-center justify-center text-2xl font-bold mb-4">
+            &#10003;
+          </div>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#E86C1F] mb-1">Entra ID SSO Verified</div>
+          <h2 id="welcomeFlipName" class="font-serif-tnu text-2xl font-bold mb-2">Welcome!</h2>
+          <p class="text-xs text-white/75">Loading live campus lot availability...</p>
+        </div>
+
       </div>
-      <div class="p-6 space-y-4">
-        <!-- Presentation Riddle Box -->
-        <div class="bg-[#F3EFF7] border-l-4 border-[#4B2E6B] rounded p-3.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#4B2E6B] mb-1">Presentation Riddle</div>
-          <p class="text-xs text-[#1F242D] leading-relaxed italic">
-            "I am the 3-letter initials of the campus whose lots we track, followed by the 4-digit year our architecture ships. What am I?"
-          </p>
-        </div>
-
-        <div>
-          <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Your Name</label>
-          <input id="nameInput" type="text" required maxlength="40" autocomplete="name" placeholder="e.g., Lakisha Simmons"
-            class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
-        </div>
-
-        <div>
-          <label for="passInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Riddle Passcode</label>
-          <input id="passInput" type="password" required autocomplete="off" placeholder="Solve the riddle..."
-            class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
-        </div>
-
-        <p id="authError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">
-          Not quite! Hint: 3-letter school initials + current year.
-        </p>
-
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <a href="../index.html" class="text-xs font-semibold text-[#5C6470] hover:text-[#4B2E6B]">&larr; Back to aromero.dev</a>
-          <button type="submit" class="px-5 py-2.5 bg-[#E86C1F] hover:bg-[#D15B12] text-white font-bold text-sm rounded transition-colors cursor-pointer">
-            Enter Demo &rsaquo;
-          </button>
-        </div>
-      </div>
-    </form>
+    </div>
   </div>
 
   <!-- MAIN APP SHELL -->
@@ -427,15 +516,45 @@
 
     const authGate = document.getElementById("authGate");
     const demoApp = document.getElementById("demoApp");
+    const authCard3d = document.getElementById("authCard3d");
     const authForm = document.getElementById("authForm");
     const nameInput = document.getElementById("nameInput");
     const passInput = document.getElementById("passInput");
     const authError = document.getElementById("authError");
     const studentDisplayName = document.getElementById("studentDisplayName");
+    const welcomeFlipName = document.getElementById("welcomeFlipName");
 
     let currentUser = sessionStorage.getItem("geopark_demo_user") || "";
 
-    function enterDemoWithName(name) {
+    // --- 3D Touch & Pointer Tilt for Auth Card ---
+    function handle3dMove(clientX, clientY) {
+      if (authCard3d.classList.contains("is-unlocked")) return;
+      const rect = authCard3d.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width;
+      const y = (clientY - rect.top) / rect.height;
+      const rotY = (x - 0.5) * 14;
+      const rotX = (0.5 - y) * 12;
+
+      authCard3d.classList.add("is-interacting");
+      authCard3d.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      authCard3d.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+      authCard3d.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+    }
+
+    function reset3dTilt() {
+      if (authCard3d.classList.contains("is-unlocked")) return;
+      authCard3d.classList.remove("is-interacting");
+      authCard3d.style.transform = "";
+    }
+
+    authGate.addEventListener("pointermove", (e) => handle3dMove(e.clientX, e.clientY), { passive: true });
+    authGate.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) handle3dMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    authGate.addEventListener("pointerleave", reset3dTilt);
+    authGate.addEventListener("touchend", reset3dTilt);
+
+    function showDemoApp(name) {
       currentUser = name.trim() || "Trevecca Driver";
       sessionStorage.setItem("geopark_demo_user", currentUser);
       studentDisplayName.textContent = currentUser;
@@ -449,6 +568,8 @@
       nameInput.value = "";
       passInput.value = "";
       authError.classList.add("hidden");
+      authCard3d.classList.remove("is-unlocked", "is-interacting");
+      authCard3d.style.transform = "";
       demoApp.classList.add("hidden");
       authGate.classList.remove("hidden");
       nameInput.focus();
@@ -458,7 +579,10 @@
       e.preventDefault();
       if (passInput.value.trim().toUpperCase() === DEMO_PASS) {
         authError.classList.add("hidden");
-        enterDemoWithName(nameInput.value);
+        const cleanName = nameInput.value.trim() || "Trevecca Driver";
+        welcomeFlipName.textContent = `Welcome, ${cleanName}!`;
+        authCard3d.classList.add("is-unlocked");
+        setTimeout(() => showDemoApp(cleanName), 850);
       } else {
         authError.classList.remove("hidden");
         passInput.select();
@@ -893,7 +1017,7 @@
     }
 
     if (currentUser) {
-      enterDemoWithName(currentUser);
+      showDemoApp(currentUser);
     } else {
       nameInput.focus();
     }
