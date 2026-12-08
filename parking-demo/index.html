@@ -56,20 +56,38 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- OPEN NAME ENTRY GATE -->
+  <!-- RIDDLE + NAME ENTRY GATE -->
   <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#361E50]/90 backdrop-blur-sm">
     <form id="authForm" class="tnu-card w-full max-w-md overflow-hidden">
       <div class="bg-[#4B2E6B] text-white px-6 py-5">
         <div class="text-xs font-bold uppercase tracking-widest text-[#E86C1F] mb-1">Trevecca Nazarene University &bull; CS/IT</div>
         <h1 class="font-serif-tnu text-2xl font-bold">Geo-Park Interactive Demo</h1>
       </div>
-      <div class="p-6">
-        <p class="text-sm text-[#5C6470] leading-relaxed mb-4">
-          Enter your name to simulate signing in with a Trevecca account and test the parking check-in system live.
+      <div class="p-6 space-y-4">
+        <!-- Presentation Riddle Box -->
+        <div class="bg-[#F3EFF7] border-l-4 border-[#4B2E6B] rounded p-3.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#4B2E6B] mb-1">Presentation Riddle</div>
+          <p class="text-xs text-[#1F242D] leading-relaxed italic">
+            "I am the 3-letter initials of the campus whose lots we track, followed by the 4-digit year our architecture ships. What am I?"
+          </p>
+        </div>
+
+        <div>
+          <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Your Name</label>
+          <input id="nameInput" type="text" required maxlength="40" autocomplete="name" placeholder="e.g., Lakisha Simmons"
+            class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
+        </div>
+
+        <div>
+          <label for="passInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Riddle Passcode</label>
+          <input id="passInput" type="password" required autocomplete="off" placeholder="Solve the riddle..."
+            class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
+        </div>
+
+        <p id="authError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">
+          Not quite! Hint: 3-letter school initials + current year.
         </p>
-        <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Your Name</label>
-        <input id="nameInput" type="text" required maxlength="40" autocomplete="name" placeholder="e.g., Jordan Taylor"
-          class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium mb-4 focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
+
         <div class="flex items-center justify-between gap-3 pt-1">
           <a href="../index.html" class="text-xs font-semibold text-[#5C6470] hover:text-[#4B2E6B]">&larr; Back to aromero.dev</a>
           <button type="submit" class="px-5 py-2.5 bg-[#E86C1F] hover:bg-[#D15B12] text-white font-bold text-sm rounded transition-colors cursor-pointer">
@@ -159,7 +177,7 @@
                   <h2 id="studentDisplayName" class="font-serif-tnu text-lg font-bold">Trevecca Driver</h2>
                 </div>
                 <span id="stickerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded bg-white/15 text-white border border-white/25">
-                  Commuter Green
+                  Commuter
                 </span>
               </div>
 
@@ -168,7 +186,8 @@
                 <span class="text-white/80 font-medium">Active Etrieve Permit:</span>
                 <select id="permitSelect" onchange="changePermit(this.value)"
                   class="bg-[#361E50] text-white font-semibold text-xs px-2.5 py-1.5 rounded border border-white/25 focus:outline-none cursor-pointer">
-                  <option value="commuter">Commuter Green (#4821)</option>
+                  <option value="commuter">Commuter (#4821)</option>
+                  <option value="resident">Resident (#7310)</option>
                   <option value="faculty">Faculty / Staff (#1094)</option>
                 </select>
               </div>
@@ -288,7 +307,7 @@
       <!-- RIGHT: CLEAN, TABBED PRESENTATION DECK (7 cols) -->
       <section class="lg:col-span-7 space-y-5">
 
-        <!-- Intro Card (Audience-Directed Copy) -->
+        <!-- Intro Card -->
         <div class="tnu-card p-6">
           <div class="text-xs font-bold uppercase tracking-wider text-[#E86C1F] mb-1">Live Architecture Walkthrough</div>
           <h2 class="font-serif-tnu text-2xl font-bold text-[#4B2E6B]">How Geo-Park Works Under the Hood</h2>
@@ -394,7 +413,7 @@
         <!-- Architecture Quick Reference Footer -->
         <div class="tnu-card p-4 bg-[#F3EFF7]/70 flex flex-wrap items-center justify-between gap-3 text-xs text-[#4B2E6B]">
           <div>
-            <strong>Try Permit Validation (422):</strong> Keep permit on <em>Commuter Green</em> and click <strong>Check In</strong> on <em>Faculty Lot B</em>.
+            <strong>Try Permit Validation (422):</strong> Keep permit on <em>Commuter</em> or <em>Resident</em> and click <strong>Check In</strong> on <em>Faculty Lot B</em>.
           </div>
           <span class="font-semibold text-[#5C6470]">No GPS trails stored on server (ASR-7)</span>
         </div>
@@ -404,10 +423,14 @@
   </div>
 
   <script>
+    const DEMO_PASS = "TNU2026";
+
     const authGate = document.getElementById("authGate");
     const demoApp = document.getElementById("demoApp");
     const authForm = document.getElementById("authForm");
     const nameInput = document.getElementById("nameInput");
+    const passInput = document.getElementById("passInput");
+    const authError = document.getElementById("authError");
     const studentDisplayName = document.getElementById("studentDisplayName");
 
     let currentUser = sessionStorage.getItem("geopark_demo_user") || "";
@@ -424,6 +447,8 @@
     function switchUser() {
       sessionStorage.removeItem("geopark_demo_user");
       nameInput.value = "";
+      passInput.value = "";
+      authError.classList.add("hidden");
       demoApp.classList.add("hidden");
       authGate.classList.remove("hidden");
       nameInput.focus();
@@ -431,14 +456,26 @@
 
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      enterDemoWithName(nameInput.value);
+      if (passInput.value.trim().toUpperCase() === DEMO_PASS) {
+        authError.classList.add("hidden");
+        enterDemoWithName(nameInput.value);
+      } else {
+        authError.classList.remove("hidden");
+        passInput.select();
+      }
     });
 
     const INITIAL_LOTS = [
-      { id: "lot_boone_commuter", name: "Boone Commuter Lot", capacity: 90, count: 81, allowedPermits: ["commuter", "faculty"] },
-      { id: "lot_jackson_overflow", name: "Jackson Overflow Lot", capacity: 120, count: 64, allowedPermits: ["commuter", "faculty"] },
+      { id: "lot_boone_commuter", name: "Boone Commuter Lot", capacity: 90, count: 81, allowedPermits: ["commuter", "resident", "faculty"] },
+      { id: "lot_jackson_overflow", name: "Jackson Overflow Lot", capacity: 120, count: 64, allowedPermits: ["commuter", "resident", "faculty"] },
       { id: "lot_faculty_b", name: "Faculty Lot B (Restricted)", capacity: 45, count: 29, allowedPermits: ["faculty"] }
     ];
+
+    const PERMIT_LABELS = {
+      commuter: "Commuter",
+      resident: "Resident",
+      faculty: "Faculty / Staff"
+    };
 
     let state = {};
     let logCount = 0;
@@ -480,6 +517,7 @@
       };
       logCount = 0;
       document.getElementById("permitSelect").value = "commuter";
+      document.getElementById("stickerBadge").textContent = PERMIT_LABELS.commuter;
       document.getElementById("arrivalBanner").classList.add("hidden");
       document.getElementById("parkingPromptCard").classList.add("hidden");
       document.getElementById("confirmDrawer").classList.add("hidden");
@@ -537,8 +575,8 @@
 
     function changePermit(newPermit) {
       state.permit = newPermit;
-      document.getElementById("stickerBadge").textContent = newPermit === "commuter" ? "Commuter Green" : "Faculty / Staff";
-      logWire("INFO", `Etrieve adapter synced permit -> ${newPermit.toUpperCase()} (ASR-3).`);
+      document.getElementById("stickerBadge").textContent = PERMIT_LABELS[newPermit];
+      logWire("INFO", `Etrieve adapter synced permit -> ${PERMIT_LABELS[newPermit].toUpperCase()} (ASR-3).`);
       renderLots();
     }
 
@@ -638,7 +676,7 @@
         const allowed = state.lots.filter(l => l.allowedPermits.includes(state.permit)).map(l => l.id);
         const errBody = {
           error_code: "PERMIT_LOT_MISMATCH",
-          message: `Your ${state.permit} permit cannot check in to ${lot.name}.`,
+          message: `Your ${PERMIT_LABELS[state.permit]} permit cannot check in to ${lot.name}.`,
           allowed_lots: allowed
         };
         logWire("422", "422 Unprocessable Entity — Permit Mismatch (ROLLBACK)", errBody);
