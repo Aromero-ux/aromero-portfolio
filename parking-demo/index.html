@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Geo-Park | Architecture Demo — Alessandro Romero</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700;800&display=swap');
+
+    :root {
+      --bg: #F3ECFF;
+      --purple-deep: #240B42;
+      --purple-main: #6B21A8;
+      --purple-mid: #9333EA;
+      --purple-soft: #E9D5FF;
+      --acid: #D9F99D;
+      --amber: #FDE047;
+      --coral: #FB7185;
+      --ink: #120621;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#C084FC 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .brutal-card { border: 3px solid var(--ink); box-shadow: 6px 6px 0px var(--ink); }
+    .brutal-card-sm { border: 2.5px solid var(--ink); box-shadow: 4px 4px 0px var(--ink); }
+
+    .brutal-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .brutal-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+    .brutal-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+    .brutal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .phone-shell {
+      border: 4px solid var(--ink);
+      box-shadow: 10px 10px 0px var(--purple-deep);
+      background: #FFFFFF;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+    .prompt-pulse { animation: pulseBorder 1.8s infinite ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+
+  <!-- PASSWORD GATE -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#240B42]/95">
+    <form id="authForm" class="brutal-card bg-[#F3ECFF] w-full max-w-md p-6">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b-2 border-[#120621]">
+        <span class="mono text-xs font-extrabold uppercase bg-[#6B21A8] text-white px-2 py-1 border-2 border-[#120621]">
+          AROMERO.DEV // RESTRICTED DEMO
+        </span>
+        <a href="../index.html" class="mono text-xs font-bold underline text-[#240B42]">&larr; Portfolio</a>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight uppercase mb-1">Geo-Park Demo Access</h1>
+      <p class="text-xs font-medium text-[#240B42] mb-4">
+        Software Architecture Milestone 2 Interactive Prototype. Enter presentation passcode to continue.
+      </p>
+      <label for="passInput" class="block mono text-[11px] font-extrabold uppercase mb-1">Passcode</label>
+      <input id="passInput" type="password" required autocomplete="off" placeholder="Enter passcode..."
+        class="w-full p-3 bg-white border-2.5 border-[#120621] mono text-sm font-bold mb-3 focus:outline-none focus:bg-[#E9D5FF]" />
+      <p id="authError" class="hidden mono text-xs font-bold text-[#9F1239] bg-[#FB7185] border-2 border-[#120621] px-2.5 py-1.5 mb-3">
+        401 UNAUTHORIZED — Invalid demo passcode.
+      </p>
+      <button type="submit" class="brutal-btn w-full py-3 bg-[#D9F99D] font-extrabold text-sm uppercase tracking-wider">
+        Unlock Simulator &rarr;
+      </button>
+    </form>
+  </div>
+
+  <!-- MAIN DEMO CONTENT (Hidden until unlocked) -->
+  <div id="demoApp" class="hidden">
+    <!-- TOP HEADER -->
+    <header class="max-w-7xl mx-auto mb-6 brutal-card bg-[#240B42] text-white p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-[#D9F99D] text-[#120621] mono font-extrabold px-3 py-1.5 border-2 border-[#120621] text-sm">
+          GEO-PARK // v1.0
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight uppercase">Trevecca Parking Check-In System</h1>
+          <p class="text-xs text-[#E9D5FF] mono">arc42 Architecture Simulator &bull; React Native Edge + Azure Container Apps &amp; PostgreSQL</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="headerSignalBadge" class="mono text-xs font-extrabold px-3 py-1.5 bg-[#D9F99D] text-[#120621] border-2 border-[#120621]">
+          ● ONLINE (TLS 1.3 + WSS)
+        </span>
+        <button onclick="resetDemo()" class="brutal-btn bg-white text-[#120621] mono text-xs font-extrabold px-3 py-1.5 uppercase">
+          Reset Demo
+        </button>
+        <button onclick="lockDemo()" class="brutal-btn bg-[#FB7185] text-[#120621] mono text-xs font-extrabold px-3 py-1.5 uppercase">
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: STUDENT MOBILE EDGE CLIENT -->
+      <section class="lg:col-span-5 flex flex-col items-center">
+        <div class="w-full max-w-[395px]">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="mono text-xs font-extrabold uppercase bg-[#6B21A8] text-white px-2.5 py-0.5 border-2 border-[#120621]">
+              React Native Edge Client
+            </span>
+            <span class="mono text-xs font-bold text-[#240B42]">Battery: &lt;3%/day (QAS-3)</span>
+          </div>
+
+          <div class="phone-shell overflow-hidden">
+            <!-- Status Bar -->
+            <div class="bg-[#120621] text-white px-4 py-2 flex items-center justify-between mono text-[11px]">
+              <span>TNU-WIFI // ENTRA SSO</span>
+              <span id="phoneNetStatus" class="text-[#D9F99D] font-bold">5G ● WSS LIVE</span>
+            </div>
+
+            <!-- App Header & Permit Switcher -->
+            <div class="bg-[#6B21A8] text-white p-4 border-b-3 border-[#120621]">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <div class="text-[11px] mono uppercase text-[#E9D5FF]">Logged in as Student</div>
+                  <div class="font-bold text-base">Alessandro R. (@trevecca.edu)</div>
+                </div>
+                <span id="stickerBadge" class="mono text-[11px] font-extrabold bg-[#FDE047] text-[#120621] px-2 py-1 border-2 border-[#120621]">
+                  COMMUTER GREEN
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/20 text-xs">
+                <span class="mono text-[11px] text-[#E9D5FF]">Etrieve Permit (ASR-3):</span>
+                <select id="permitSelect" onchange="changePermit(this.value)" class="mono text-xs font-bold bg-[#240B42] text-white border-2 border-white px-2 py-1 cursor-pointer">
+                  <option value="commuter">Commuter Green (#4821)</option>
+                  <option value="faculty">Faculty / Staff (#1094)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Mobile Screen Body -->
+            <div class="p-4 space-y-4 bg-[#FAF5FF] min-h-[520px]">
+
+              <!-- Arrival Notification Banner -->
+              <div id="arrivalBanner" class="hidden brutal-card-sm bg-[#E9D5FF] p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="mono text-[10px] font-extrabold uppercase bg-[#240B42] text-white px-1.5 py-0.5">
+                    OS Geofence Wake-Up (ASR-2)
+                  </span>
+                  <span class="mono text-[10px] font-bold">0 KB Network (Cached)</span>
+                </div>
+                <p class="text-xs font-bold">Entered Trevecca Campus Geofence. Allowed lots loaded from local cache.</p>
+              </div>
+
+              <!-- "Are You Parked?" Prompt -->
+              <div id="parkingPromptCard" class="hidden brutal-card-sm bg-[#FDE047] p-3.5 prompt-pulse">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="mono text-[10px] font-extrabold uppercase bg-[#120621] text-[#FDE047] px-2 py-0.5">
+                    Stopped 2 Min in Lot (ASR-4)
+                  </span>
+                  <span class="mono text-[11px] font-bold">Tap 1 of 2</span>
+                </div>
+                <h3 class="font-bold text-base mt-1">Are you parked?</h3>
+                <p class="text-xs mt-0.5 mb-3">Detected stop inside <strong id="detectedLotLabel">Boone Commuter Lot</strong>.</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openConfirmStep()" class="brutal-btn bg-[#D9F99D] py-2 font-extrabold text-xs uppercase">
+                    Yes, Check In
+                  </button>
+                  <button onclick="dismissPrompt()" class="brutal-btn bg-white py-2 font-bold text-xs uppercase">
+                    No (Passenger)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pre-filled Confirmation Drawer -->
+              <div id="confirmDrawer" class="hidden brutal-card-sm bg-white p-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="mono text-[10px] font-extrabold uppercase bg-[#6B21A8] text-white px-2 py-0.5">
+                    Pre-Filled Check-In (QAS-5)
+                  </span>
+                  <span class="mono text-[11px] font-bold">Tap 2 of 2</span>
+                </div>
+
+                <label class="block mono text-[11px] font-bold uppercase mb-1">Target Lot</label>
+                <select id="confirmLotSelect" class="w-full border-2 border-[#120621] p-1.5 text-xs font-bold bg-[#F3ECFF] mb-2.5"></select>
+
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                    <input type="checkbox" id="borrowedCarCheck" class="w-4 h-4 accent-[#6B21A8]" />
+                    Borrowed Car (UC-4)
+                  </label>
+                  <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                    <input type="checkbox" id="shortTermCheck" class="w-4 h-4 accent-[#6B21A8]" />
+                    15-Min Space (UC-3)
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="submitCheckIn()" class="col-span-2 brutal-btn bg-[#D9F99D] py-2 font-extrabold text-xs uppercase">
+                    Confirm Check-In
+                  </button>
+                  <button onclick="cancelConfirm()" class="brutal-btn bg-white py-2 font-bold text-xs uppercase">
+                    Cancel
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Checked-In Card -->
+              <div id="activeCheckInCard" class="hidden brutal-card-sm bg-[#D9F99D] p-3.5">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="mono text-[10px] font-extrabold uppercase bg-[#120621] text-[#D9F99D] px-2 py-0.5">
+                    ● Checked In
+                  </span>
+                  <span id="syncStatusPill" class="mono text-[10px] font-extrabold px-2 py-0.5 border border-[#120621] bg-white">
+                    SYNCED (201)
+                  </span>
+                </div>
+                <div class="font-bold text-sm mt-1" id="activeLotName">Boone Commuter Lot</div>
+                <div class="mono text-[11px] text-[#240B42] mt-0.5" id="activeMeta">Vehicle: TN-742-KLP &bull; Source: prompt</div>
+                <div id="shortTermAlert" class="hidden mt-2 p-2 bg-[#FDE047] border-2 border-[#120621] mono text-[11px] font-bold">
+                  ⏱ Local OS Timer Active: 15-min alert scheduled at T+12m
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <button onclick="endCheckIn('undo')" class="brutal-btn bg-white py-1.5 font-extrabold text-xs uppercase">
+                    Undo (QAS-5)
+                  </button>
+                  <button onclick="endCheckIn('end')" class="brutal-btn bg-[#FB7185] py-1.5 font-extrabold text-xs uppercase">
+                    Leave Spot
+                  </button>
+                </div>
+              </div>
+
+              <!-- API Refusal / Feedback Toast -->
+              <div id="mobileToast" class="hidden brutal-card-sm bg-[#FB7185] p-3 text-xs font-bold"></div>
+
+              <!-- Live Lot Availability List -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="font-bold text-xs uppercase tracking-wider text-[#240B42]">Campus Lots &amp; Live Capacity</h2>
+                  <span class="mono text-[10px] font-bold text-[#6B21A8]">WSS &lt;5s (QAS-1)</span>
+                </div>
+                <div id="lotsList" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Wrong-Lot Report Button (UC-6) -->
+              <div class="pt-1 border-t-2 border-dashed border-[#120621]/30 flex items-center justify-between">
+                <span class="mono text-[11px] font-bold text-[#240B42]">Spot a violation?</span>
+                <button onclick="reportWrongLot()" class="brutal-btn bg-white px-3 py-1 mono text-[11px] font-extrabold uppercase">
+                  Report Wrong-Lot (UC-6)
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: ARCHITECTURE CONTROL DECK -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- 1. Detection State Machine (Section 4.2) -->
+        <div class="brutal-card bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="mono text-[11px] font-extrabold uppercase bg-[#240B42] text-white px-2 py-0.5">Section 4.2 &amp; 3.4</span>
+              <h2 class="font-bold text-lg mt-1">Detection Service State Machine &amp; Sensor Budget</h2>
+            </div>
+            <div id="sensorPill" class="mono text-xs font-extrabold px-2.5 py-1 bg-[#E9D5FF] border-2 border-[#120621]">
+              ACTIVE: OS Geofence Only (GPS OFF)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 mb-3 mono text-[11px] font-extrabold text-center" id="stateChips">
+            <div data-state="Off Campus" class="p-2 border-2 border-[#120621] bg-[#D9F99D]">1. Off Campus</div>
+            <div data-state="Waiting" class="p-2 border-2 border-[#120621] bg-[#F3ECFF]">2. Waiting</div>
+            <div data-state="Driving" class="p-2 border-2 border-[#120621] bg-[#F3ECFF]">3. Driving</div>
+            <div data-state="Stopped" class="p-2 border-2 border-[#120621] bg-[#F3ECFF]">4. Stopped (2m)</div>
+            <div data-state="Prompting" class="p-2 border-2 border-[#120621] bg-[#F3ECFF]">5. Prompting</div>
+            <div data-state="Checked In" class="p-2 border-2 border-[#120621] bg-[#F3ECFF]">6. Checked In</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="simEnterCampus()" class="brutal-btn bg-[#E9D5FF] px-3 py-1.5 text-xs font-extrabold uppercase">
+              Step 1: Enter Geofence
+            </button>
+            <button onclick="simDrive()" class="brutal-btn bg-[#E9D5FF] px-3 py-1.5 text-xs font-extrabold uppercase">
+              Step 2: Drive on Campus
+            </button>
+            <button onclick="simStopTwoMin()" class="brutal-btn bg-[#FDE047] px-3 py-1.5 text-xs font-extrabold uppercase">
+              Step 3: Stop 2 Min (Trigger Prompt)
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Offline-First Sync Queue & Idempotency (Section 3.1 & 3.4) -->
+        <div class="brutal-card bg-white p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="mono text-[11px] font-extrabold uppercase bg-[#6B21A8] text-white px-2 py-0.5">Section 3.1 &amp; 3.4 (QAS-2)</span>
+              <h2 class="font-bold text-lg mt-1">Offline SQLite Sync Queue &amp; Idempotency</h2>
+            </div>
+
+            <button id="networkToggleBtn" onclick="toggleNetwork()" class="brutal-btn bg-[#D9F99D] px-3 py-1.5 mono text-xs font-extrabold uppercase">
+              Signal: Online (Click to Drop)
+            </button>
+          </div>
+
+          <p class="text-xs text-[#240B42] mb-3">
+            Test dead-zone behavior: drop signal, submit a check-in on the phone, inspect the local SQLite queue below, then reconnect or replay a duplicate request ID.
+          </p>
+
+          <div class="bg-[#F3ECFF] border-2 border-[#120621] p-3 mb-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="mono text-xs font-extrabold uppercase">Local SQLite: pending_sync_queue</span>
+              <span id="queueCountBadge" class="mono text-xs font-bold px-2 py-0.5 bg-white border border-[#120621]">0 pending</span>
+            </div>
+            <div id="sqliteQueueView" class="mono text-[11px] text-[#240B42]">
+              Queue empty — all check-ins synced with Azure Database for PostgreSQL.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="replayDupBtn" onclick="replayDuplicateRequest()" disabled class="brutal-btn bg-[#FDE047] px-3 py-1.5 text-xs font-extrabold uppercase">
+              Replay Duplicate POST (Test 200 OK Idempotency)
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Live Azure Backend & WSS Wire Log (Section 3.1 & 3.3) -->
+        <div class="brutal-card bg-[#120621] text-[#F3ECFF] p-4">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/20">
+            <div class="flex items-center gap-2">
+              <span class="mono text-xs font-extrabold text-[#D9F99D]">AZURE CONTAINER APPS // LIVE WIRE LOG</span>
+              <span class="mono text-[10px] text-[#E9D5FF]">Central US &bull; PG LISTEN/NOTIFY</span>
+            </div>
+            <button onclick="clearLogs()" class="mono text-[11px] underline text-[#E9D5FF] hover:text-white cursor-pointer">
+              Clear
+            </button>
+          </div>
+          <div id="wireLog" class="mono text-xs space-y-2 max-h-[250px] overflow-y-auto pr-1"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Change this passcode before pushing if desired
+    const DEMO_PASS = "TNU2026";
+
+    const authGate = document.getElementById("authGate");
+    const demoApp = document.getElementById("demoApp");
+    const authForm = document.getElementById("authForm");
+    const passInput = document.getElementById("passInput");
+    const authError = document.getElementById("authError");
+
+    function unlockUI() {
+      authGate.classList.add("hidden");
+      demoApp.classList.remove("hidden");
+    }
+
+    function lockDemo() {
+      sessionStorage.removeItem("geopark_demo_unlocked");
+      passInput.value = "";
+      authError.classList.add("hidden");
+      demoApp.classList.add("hidden");
+      authGate.classList.remove("hidden");
+    }
+
+    if (sessionStorage.getItem("geopark_demo_unlocked") === "1") {
+      unlockUI();
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passInput.value.trim() === DEMO_PASS) {
+        sessionStorage.setItem("geopark_demo_unlocked", "1");
+        authError.classList.add("hidden");
+        unlockUI();
+      } else {
+        authError.classList.remove("hidden");
+        passInput.select();
+      }
+    });
+
+    // --- Initial State Matching Document Specs ---
+    const INITIAL_LOTS = [
+      { id: "lot_boone_commuter", name: "Boone Commuter Lot", capacity: 90, count: 81, allowedPermits: ["commuter", "faculty"] },
+      { id: "lot_jackson_overflow", name: "Jackson Overflow Lot", capacity: 120, count: 64, allowedPermits: ["commuter", "faculty"] },
+      { id: "lot_faculty_b", name: "Faculty Lot B (Restricted)", capacity: 45, count: 29, allowedPermits: ["faculty"] }
+    ];
+
+    let state = {};
+
+    function uuid() {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    function nowIso() {
+      return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    }
+
+    function resetDemo() {
+      state = {
+        permit: "commuter",
+        online: true,
+        detectionState: "Off Campus",
+        detectedLotId: "lot_boone_commuter",
+        lots: JSON.parse(JSON.stringify(INITIAL_LOTS)),
+        activeCheckIn: null,
+        offlineQueue: [],
+        committedRequestIds: new Set(),
+        lastCommittedPayload: null
+      };
+      document.getElementById("permitSelect").value = "commuter";
+      document.getElementById("arrivalBanner").classList.add("hidden");
+      document.getElementById("parkingPromptCard").classList.add("hidden");
+      document.getElementById("confirmDrawer").classList.add("hidden");
+      document.getElementById("mobileToast").classList.add("hidden");
+      document.getElementById("wireLog").innerHTML = "";
+
+      logWire("INFO", "App booted. Cached Entra ID JWKS + Etrieve permits (304 Not Modified).");
+      renderAll();
+    }
+
+    function logWire(tag, message, jsonObj = null) {
+      const log = document.getElementById("wireLog");
+      const colors = {
+        INFO: "text-[#E9D5FF]",
+        HTTP: "text-[#FDE047]",
+        "201": "text-[#D9F99D]",
+        "200": "text-[#D9F99D]",
+        "422": "text-[#FB7185]",
+        WSS: "text-[#67E8F9]",
+        SQLITE: "text-[#FDE047]"
+      };
+      const entry = document.createElement("div");
+      entry.className = "border-l-2 border-white/25 pl-2.5 py-0.5";
+      entry.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold ${colors[tag] || 'text-white'}">[${tag}]</span>
+          <span>${message}</span>
+        </div>
+        ${jsonObj ? `<pre class="mt-1 text-[10px] text-white/80 bg-black/50 p-1.5 overflow-x-auto">${JSON.stringify(jsonObj)}</pre>` : ""}
+      `;
+      log.prepend(entry);
+    }
+
+    function clearLogs() {
+      document.getElementById("wireLog").innerHTML = "";
+    }
+
+    function showToast(msg, isError = true) {
+      const toast = document.getElementById("mobileToast");
+      toast.textContent = msg;
+      toast.className = `brutal-card-sm p-3 text-xs font-bold ${isError ? "bg-[#FB7185] text-[#120621]" : "bg-[#E9D5FF] text-[#120621]"}`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 5000);
+    }
+
+    function changePermit(newPermit) {
+      state.permit = newPermit;
+      const badge = document.getElementById("stickerBadge");
+      badge.textContent = newPermit === "commuter" ? "COMMUTER GREEN" : "FACULTY / STAFF";
+      badge.className = `mono text-[11px] font-extrabold px-2 py-1 border-2 border-[#120621] ${newPermit === "commuter" ? "bg-[#FDE047]" : "bg-[#D9F99D]"} text-[#120621]`;
+      logWire("INFO", `Etrieve adapter refreshed permit -> ${newPermit.toUpperCase()} (ASR-3).`);
+      renderLots();
+    }
+
+    function simEnterCampus() {
+      state.detectionState = "Waiting";
+      document.getElementById("arrivalBanner").classList.remove("hidden");
+      logWire("INFO", "OS Geofence ENTER triggered -> Waiting state. Motion coprocessor armed.");
+      renderStateMachine();
+    }
+
+    function simDrive() {
+      state.detectionState = "Driving";
+      document.getElementById("arrivalBanner").classList.add("hidden");
+      logWire("INFO", "Motion activity = IN_VEHICLE -> Driving state (brief GPS speed checks).");
+      renderStateMachine();
+    }
+
+    function simStopTwoMin() {
+      state.detectionState = "Prompting";
+      state.detectedLotId = "lot_boone_commuter";
+      document.getElementById("arrivalBanner").classList.add("hidden");
+      document.getElementById("confirmDrawer").classList.add("hidden");
+      document.getElementById("detectedLotLabel").textContent = "Boone Commuter Lot";
+      document.getElementById("parkingPromptCard").classList.remove("hidden");
+      logWire("INFO", "Speed=0 for 120s. Single GPS fix (<3s) matched lot_boone_commuter -> Prompting (ASR-4).");
+      renderStateMachine();
+    }
+
+    function dismissPrompt() {
+      state.detectionState = "Waiting";
+      document.getElementById("parkingPromptCard").classList.add("hidden");
+      logWire("INFO", "User answered 'No' (passenger/waiting) -> Returned to Waiting (D10).");
+      renderStateMachine();
+    }
+
+    function openConfirmStep(preselectLotId = null) {
+      document.getElementById("parkingPromptCard").classList.add("hidden");
+      const select = document.getElementById("confirmLotSelect");
+      select.innerHTML = state.lots.map(l =>
+        `<option value="${l.id}">${l.name} (${l.count}/${l.capacity})</option>`
+      ).join("");
+      select.value = preselectLotId || state.detectedLotId;
+      document.getElementById("confirmDrawer").classList.remove("hidden");
+    }
+
+    function cancelConfirm() {
+      document.getElementById("confirmDrawer").classList.add("hidden");
+      if (state.detectionState === "Prompting") {
+        state.detectionState = "Waiting";
+        renderStateMachine();
+      }
+    }
+
+    function submitCheckIn(overrideLotId = null) {
+      const lotId = overrideLotId || document.getElementById("confirmLotSelect").value;
+      const isBorrowed = document.getElementById("borrowedCarCheck").checked;
+      const isShortTerm = document.getElementById("shortTermCheck").checked;
+      const reqId = uuid();
+
+      const payload = {
+        client_request_id: reqId,
+        lot_id: lotId,
+        vehicle_id: isBorrowed ? "veh_borrowed_991a" : "veh_primary_c4f1",
+        started_at: nowIso(),
+        is_short_term: isShortTerm,
+        source: state.online ? (overrideLotId ? "manual" : "prompt") : "offline_sync"
+      };
+
+      document.getElementById("confirmDrawer").classList.add("hidden");
+      logWire("SQLITE", `Write-ahead save to SQLite pending_sync_queue (${reqId.slice(0, 8)}...)`);
+
+      if (!state.online) {
+        state.offlineQueue.push(payload);
+        const lot = state.lots.find(l => l.id === lotId);
+        state.activeCheckIn = { ...payload, lotName: lot.name, synced: false, isBorrowed };
+        state.detectionState = "Checked In";
+        renderAll();
+        return;
+      }
+
+      processCheckInOnBackend(payload, isBorrowed);
+    }
+
+    function processCheckInOnBackend(payload, isBorrowed = false) {
+      logWire("HTTP", "POST /api/v1/check-ins", payload);
+
+      if (state.committedRequestIds.has(payload.client_request_id)) {
+        logWire("200", `200 OK (Idempotent duplicate ${payload.client_request_id.slice(0, 8)} — ROLLBACK, count unchanged).`);
+        return;
+      }
+
+      const lot = state.lots.find(l => l.id === payload.lot_id);
+
+      if (!lot.allowedPermits.includes(state.permit)) {
+        const allowed = state.lots.filter(l => l.allowedPermits.includes(state.permit)).map(l => l.id);
+        const errBody = {
+          error_code: "PERMIT_LOT_MISMATCH",
+          message: `Permit '${state.permit}' is not allowed in ${lot.name}.`,
+          allowed_lots: allowed
+        };
+        logWire("422", "422 Unprocessable Entity — Semantic Refusal (ROLLBACK)", errBody);
+        showToast(`422 Refused: ${errBody.message}`);
+        if (state.activeCheckIn && !state.activeCheckIn.synced) {
+          state.activeCheckIn = null;
+          state.detectionState = "Waiting";
+        }
+        renderAll();
+        return;
+      }
+
+      if (state.activeCheckIn && state.activeCheckIn.synced) {
+        const prevLot = state.lots.find(l => l.id === state.activeCheckIn.lot_id);
+        if (prevLot && prevLot.count > 0) prevLot.count -= 1;
+      }
+
+      state.committedRequestIds.add(payload.client_request_id);
+      state.lastCommittedPayload = payload;
+      lot.count = Math.min(lot.capacity, lot.count + 1);
+
+      state.activeCheckIn = {
+        ...payload,
+        lotName: lot.name,
+        synced: true,
+        isBorrowed
+      };
+      state.detectionState = "Checked In";
+
+      const mightBeFull = (lot.count / lot.capacity) >= 0.9;
+      logWire("201", `201 Created — PG Transaction COMMIT (${lot.name}: ${lot.count}/${lot.capacity}).`);
+      logWire("WSS", "WSS /ws/v1/lots -> Broadcast 118-byte delta (<5s QAS-1)", {
+        type: "lot.updated",
+        lot_id: lot.id,
+        current_count: lot.count,
+        capacity: lot.capacity,
+        might_be_full: mightBeFull,
+        updated_at: nowIso()
+      });
+
+      renderAll();
+    }
+
+    function endCheckIn(action) {
+      if (!state.activeCheckIn) return;
+      const lot = state.lots.find(l => l.id === state.activeCheckIn.lot_id);
+      if (state.activeCheckIn.synced && lot && lot.count > 0) {
+        lot.count -= 1;
+        logWire("HTTP", `PATCH /api/v1/check-ins { action: "${action}" } -> 200 OK (counter -1).`);
+        logWire("WSS", `WSS /ws/v1/lots -> ${lot.name} now ${lot.count}/${lot.capacity}.`);
+      } else {
+        state.offlineQueue = state.offlineQueue.filter(q => q.client_request_id !== state.activeCheckIn.client_request_id);
+        logWire("SQLITE", `Removed unsynced check-in from local SQLite queue (${action}).`);
+      }
+      state.activeCheckIn = null;
+      state.detectionState = "Waiting";
+      renderAll();
+    }
+
+    function toggleNetwork() {
+      state.online = !state.online;
+      if (state.online) {
+        logWire("INFO", "Network restored! Flushing SQLite pending_sync_queue (FIFO, max 30s backoff)...");
+        while (state.offlineQueue.length > 0) {
+          const item = state.offlineQueue.shift();
+          processCheckInOnBackend(item, item.vehicle_id === "veh_borrowed_991a");
+        }
+      } else {
+        logWire("SQLITE", "Cellular signal lost (Parking Garage Dead Zone). Offline SQLite queue active.");
+      }
+      renderAll();
+    }
+
+    function replayDuplicateRequest() {
+      if (!state.lastCommittedPayload) return;
+      if (!state.online) {
+        showToast("Reconnect signal first to test server-side idempotency.");
+        return;
+      }
+      processCheckInOnBackend(state.lastCommittedPayload);
+    }
+
+    function reportWrongLot() {
+      logWire("HTTP", "POST /api/v1/reports -> 201 Created (Rate limit: 1/5 per hour).");
+      showToast("Wrong-lot report logged for Campus Security.", false);
+    }
+
+    function renderAll() {
+      renderNetworkStatus();
+      renderStateMachine();
+      renderActiveCard();
+      renderLots();
+      renderQueue();
+    }
+
+    function renderNetworkStatus() {
+      const headerBadge = document.getElementById("headerSignalBadge");
+      const phoneNet = document.getElementById("phoneNetStatus");
+      const toggleBtn = document.getElementById("networkToggleBtn");
+
+      if (state.online) {
+        headerBadge.textContent = "● ONLINE (TLS 1.3 + WSS)";
+        headerBadge.className = "mono text-xs font-extrabold px-3 py-1.5 bg-[#D9F99D] text-[#120621] border-2 border-[#120621]";
+        phoneNet.textContent = "5G ● WSS LIVE";
+        phoneNet.className = "text-[#D9F99D] font-bold";
+        toggleBtn.textContent = "Signal: Online (Click to Drop)";
+        toggleBtn.className = "brutal-btn bg-[#D9F99D] px-3 py-1.5 mono text-xs font-extrabold uppercase";
+      } else {
+        headerBadge.textContent = "✕ OFFLINE (DEAD ZONE)";
+        headerBadge.className = "mono text-xs font-extrabold px-3 py-1.5 bg-[#FB7185] text-[#120621] border-2 border-[#120621]";
+        phoneNet.textContent = "NO SIGNAL (SQLITE)";
+        phoneNet.className = "text-[#FB7185] font-bold";
+        toggleBtn.textContent = "Signal: Offline (Click to Reconnect)";
+        toggleBtn.className = "brutal-btn bg-[#FB7185] px-3 py-1.5 mono text-xs font-extrabold uppercase";
+      }
+    }
+
+    function renderStateMachine() {
+      const chips = document.querySelectorAll("#stateChips > div");
+      chips.forEach(chip => {
+        const active = chip.dataset.state === state.detectionState;
+        chip.className = `p-2 border-2 border-[#120621] ${active ? "bg-[#D9F99D] underline" : "bg-[#F3ECFF] opacity-65"}`;
+      });
+
+      const sensorMap = {
+        "Off Campus": "ACTIVE: OS Geofence Only (GPS OFF)",
+        "Waiting": "ACTIVE: Hardware Motion Coprocessor (GPS OFF)",
+        "Driving": "ACTIVE: Motion Chip + Brief GPS Speed Fix",
+        "Stopped": "ACTIVE: 2-Min Timer + 1 GPS Lot Fix (<3s)",
+        "Prompting": "ACTIVE: Prompt Open + Motion Watch",
+        "Checked In": "ACTIVE: Motion Watch for Vehicle Departure"
+      };
+      document.getElementById("sensorPill").textContent = sensorMap[state.detectionState];
+    }
+
+    function renderActiveCard() {
+      const card = document.getElementById("activeCheckInCard");
+      if (!state.activeCheckIn) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      document.getElementById("activeLotName").textContent = state.activeCheckIn.lotName;
+      document.getElementById("activeMeta").textContent =
+        `Vehicle: ${state.activeCheckIn.isBorrowed ? "Borrowed (TN-991-BRW)" : "Primary (TN-742-KLP)"} • Source: ${state.activeCheckIn.source}`;
+
+      const pill = document.getElementById("syncStatusPill");
+      if (state.activeCheckIn.synced) {
+        pill.textContent = "SYNCED (201)";
+        pill.className = "mono text-[10px] font-extrabold px-2 py-0.5 border border-[#120621] bg-white";
+      } else {
+        pill.textContent = "SAVED, WILL SYNC";
+        pill.className = "mono text-[10px] font-extrabold px-2 py-0.5 border border-[#120621] bg-[#FDE047]";
+      }
+
+      document.getElementById("shortTermAlert").classList.toggle("hidden", !state.activeCheckIn.is_short_term);
+    }
+
+    function renderLots() {
+      const container = document.getElementById("lotsList");
+      container.innerHTML = state.lots.map(lot => {
+        const pct = Math.round((lot.count / lot.capacity) * 100);
+        const mightBeFull = pct >= 90;
+        const allowed = lot.allowedPermits.includes(state.permit);
+        const barColor = mightBeFull ? "bg-[#FB7185]" : (pct >= 70 ? "bg-[#FDE047]" : "bg-[#D9F99D]");
+
+        return `
+          <div class="brutal-card-sm p-3 ${allowed ? 'bg-white' : 'bg-gray-100 opacity-85'}">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <div class="font-bold text-xs flex items-center gap-1.5">
+                  <span>${lot.name}</span>
+                  ${!allowed ? '<span class="mono text-[9px] bg-[#120621] text-white px-1.5 py-0.5">RESTRICTED</span>' : ''}
+                </div>
+                <div class="mono text-[11px] text-[#240B42] mt-0.5">
+                  <strong>${lot.count}</strong> / ${lot.capacity} spots (${pct}%)
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                ${mightBeFull ? '<span class="mono text-[9px] font-extrabold bg-[#FB7185] border border-[#120621] px-1.5 py-0.5">MIGHT BE FULL</span>' : ''}
+                <button onclick="submitCheckIn('${lot.id}')" class="brutal-btn bg-[#E9D5FF] px-2 py-0.5 mono text-[10px] font-extrabold uppercase">
+                  Check In
+                </button>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-[#F3ECFF] border border-[#120621] overflow-hidden">
+              <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQueue() {
+      const badge = document.getElementById("queueCountBadge");
+      const view = document.getElementById("sqliteQueueView");
+      const replayBtn = document.getElementById("replayDupBtn");
+
+      badge.textContent = `${state.offlineQueue.length} pending`;
+      replayBtn.disabled = !state.lastCommittedPayload;
+
+      if (state.offlineQueue.length === 0) {
+        view.textContent = "Queue empty — all check-ins synced with Azure Database for PostgreSQL.";
+      } else {
+        view.innerHTML = state.offlineQueue.map(item =>
+          `<div class="bg-white border border-[#120621] p-2 mt-1">
+            <strong>id:</strong> ${item.client_request_id}<br/>
+            <strong>lot:</strong> ${item.lot_id} &bull; <strong>backoff:</strong> retrying every &le;30s (QAS-2)
+          </div>`
+        ).join("");
+      }
+    }
+
+    resetDemo();
+  </script>
+</body>
+</html>
