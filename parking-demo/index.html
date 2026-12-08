@@ -56,27 +56,24 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- PASSWORD GATE -->
+  <!-- OPEN NAME ENTRY GATE -->
   <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#361E50]/90 backdrop-blur-sm">
     <form id="authForm" class="tnu-card w-full max-w-md overflow-hidden">
       <div class="bg-[#4B2E6B] text-white px-6 py-5">
         <div class="text-xs font-bold uppercase tracking-widest text-[#E86C1F] mb-1">Trevecca Nazarene University &bull; CS/IT</div>
-        <h1 class="font-serif-tnu text-2xl font-bold">Geo-Park Architecture Demo</h1>
+        <h1 class="font-serif-tnu text-2xl font-bold">Geo-Park Interactive Demo</h1>
       </div>
       <div class="p-6">
         <p class="text-sm text-[#5C6470] leading-relaxed mb-4">
-          Interactive prototype for Milestone 2 (arc42 Software Architecture). Enter the presentation passcode to continue.
+          Enter your name to simulate signing in with a Trevecca account and test the parking check-in system live.
         </p>
-        <label for="passInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Passcode</label>
-        <input id="passInput" type="password" required autocomplete="off" placeholder="Enter passcode..."
-          class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium mb-3 focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
-        <p id="authError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 mb-3">
-          Incorrect passcode. Please try again.
-        </p>
+        <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-[#4B2E6B] mb-1.5">Your Name</label>
+        <input id="nameInput" type="text" required maxlength="40" autocomplete="name" placeholder="e.g., Jordan Taylor"
+          class="w-full px-3.5 py-2.5 bg-[#F4F4F6] border border-[#CBD2D9] rounded text-sm font-medium mb-4 focus:outline-none focus:border-[#4B2E6B] focus:bg-white" />
         <div class="flex items-center justify-between gap-3 pt-1">
           <a href="../index.html" class="text-xs font-semibold text-[#5C6470] hover:text-[#4B2E6B]">&larr; Back to aromero.dev</a>
           <button type="submit" class="px-5 py-2.5 bg-[#E86C1F] hover:bg-[#D15B12] text-white font-bold text-sm rounded transition-colors cursor-pointer">
-            Launch Demo &rsaquo;
+            Enter Demo &rsaquo;
           </button>
         </div>
       </div>
@@ -106,7 +103,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Online (WSS Active)
           </span>
           <button onclick="resetDemo()" class="text-white/80 hover:text-white underline font-semibold cursor-pointer">Reset</button>
-          <button onclick="lockDemo()" class="text-white/80 hover:text-white underline font-semibold cursor-pointer">Lock</button>
+          <button onclick="switchUser()" class="text-white/80 hover:text-white underline font-semibold cursor-pointer">Switch User</button>
         </div>
       </div>
     </div>
@@ -159,7 +156,7 @@
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <p class="text-xs text-white/75">Welcome back,</p>
-                  <h2 class="font-serif-tnu text-lg font-bold">Alessandro Romero</h2>
+                  <h2 id="studentDisplayName" class="font-serif-tnu text-lg font-bold">Trevecca Driver</h2>
                 </div>
                 <span id="stickerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded bg-white/15 text-white border border-white/25">
                   Commuter Green
@@ -291,12 +288,12 @@
       <!-- RIGHT: CLEAN, TABBED PRESENTATION DECK (7 cols) -->
       <section class="lg:col-span-7 space-y-5">
 
-        <!-- Intro Card -->
+        <!-- Intro Card (Audience-Directed Copy) -->
         <div class="tnu-card p-6">
           <div class="text-xs font-bold uppercase tracking-wider text-[#E86C1F] mb-1">Live Architecture Walkthrough</div>
           <h2 class="font-serif-tnu text-2xl font-bold text-[#4B2E6B]">How Geo-Park Works Under the Hood</h2>
           <p class="text-sm text-[#5C6470] mt-1.5 leading-relaxed">
-            Use the three walkthrough steps below during the presentation to demonstrate parking detection, dead-zone offline reliability, and real-time Azure occupancy updates.
+            Explore how Geo-Park detects when you park, preserves check-ins in campus dead zones, and broadcasts live lot availability across Trevecca in real time.
           </p>
 
           <!-- Clean Navigation Tabs -->
@@ -407,39 +404,34 @@
   </div>
 
   <script>
-    const DEMO_PASS = "TNU2026";
-
     const authGate = document.getElementById("authGate");
     const demoApp = document.getElementById("demoApp");
     const authForm = document.getElementById("authForm");
-    const passInput = document.getElementById("passInput");
-    const authError = document.getElementById("authError");
+    const nameInput = document.getElementById("nameInput");
+    const studentDisplayName = document.getElementById("studentDisplayName");
 
-    function unlockUI() {
+    let currentUser = sessionStorage.getItem("geopark_demo_user") || "";
+
+    function enterDemoWithName(name) {
+      currentUser = name.trim() || "Trevecca Driver";
+      sessionStorage.setItem("geopark_demo_user", currentUser);
+      studentDisplayName.textContent = currentUser;
       authGate.classList.add("hidden");
       demoApp.classList.remove("hidden");
+      resetDemo();
     }
 
-    function lockDemo() {
-      sessionStorage.removeItem("geopark_demo_unlocked");
-      passInput.value = "";
-      authError.classList.add("hidden");
+    function switchUser() {
+      sessionStorage.removeItem("geopark_demo_user");
+      nameInput.value = "";
       demoApp.classList.add("hidden");
       authGate.classList.remove("hidden");
+      nameInput.focus();
     }
-
-    if (sessionStorage.getItem("geopark_demo_unlocked") === "1") unlockUI();
 
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (passInput.value.trim() === DEMO_PASS) {
-        sessionStorage.setItem("geopark_demo_unlocked", "1");
-        authError.classList.add("hidden");
-        unlockUI();
-      } else {
-        authError.classList.remove("hidden");
-        passInput.select();
-      }
+      enterDemoWithName(nameInput.value);
     });
 
     const INITIAL_LOTS = [
@@ -494,7 +486,7 @@
       document.getElementById("mobileToast").classList.add("hidden");
       document.getElementById("wireLog").innerHTML = "";
 
-      logWire("INFO", "App initialized. Entra ID JWKS + Etrieve permits loaded from cache (304).");
+      logWire("INFO", `Entra ID OIDC session started for ${currentUser}. Cached Etrieve permits loaded (304).`);
       renderAll();
     }
 
@@ -862,7 +854,11 @@
       }
     }
 
-    resetDemo();
+    if (currentUser) {
+      enterDemoWithName(currentUser);
+    } else {
+      nameInput.focus();
+    }
   </script>
 </body>
 </html>
